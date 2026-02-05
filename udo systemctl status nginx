@@ -1,0 +1,17 @@
+[0;1;32m●[0m php8.3-fpm.service - The PHP 8.3 FastCGI Process Manager
+     Loaded: loaded (]8;;file://vdska/usr/lib/systemd/system/php8.3-fpm.service/usr/lib/systemd/system/php8.3-fpm.service]8;;; [0;1;32menabled[0m; preset: [0;1;32menabled[0m)
+     Active: [0;1;32mactive (running)[0m since Tue 2026-02-03 19:59:04 UTC; 1min 53s ago
+       Docs: ]8;;man:php-fpm8.3(8)man:php-fpm8.3(8)]8;;
+    Process: 60154 ExecStartPost=/usr/lib/php/php-fpm-socket-helper install /run/php/php-fpm.sock /etc/php/8.3/fpm/pool.d/www.conf 83 (code=exited, status=0/SUCCESS)
+   Main PID: 60151 (php-fpm8.3)
+     Status: "[0;1;36mProcesses active: 0, idle: 2, Requests: 0, slow: 0, Traffic: 0req/sec[0m"
+      Tasks: 3 (limit: 1068)
+     Memory: 8.8M (peak: 9.5M)
+        CPU: 82ms
+     CGroup: /system.slice/php8.3-fpm.service
+             ├─[0;38;5;245m60151 "php-fpm: master process (/etc/php/8.3/fpm/php-fpm.conf)"[0m
+             ├─[0;38;5;245m60152 "php-fpm: pool www"[0m
+             └─[0;38;5;245m60153 "php-fpm: pool www"[0m
+
+фев 03 19:59:04 vdska systemd[1]: Starting php8.3-fpm.service - The PHP 8.3 FastCGI Process Manager...
+фев 03 19:59:04 vdska systemd[1]: Started php8.3-fpm.service - The PHP 8.3 FastCGI Process Manager.

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Доступ к резюме</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Стили для авторизации */
+        .login-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+            text-align: center;
+            animation: fadeIn 0.6s ease;
+        }
+        
+        .profile-image {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid var(--accent-primary);
+            margin: 0 auto 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s ease;
+        }
+        
+        .profile-image:hover {
+            transform: scale(1.05);
+        }
+        
+        .login-header {
+            margin-bottom: 2.5rem;
+        }
+        
+        .login-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .login-header p {
+            color: var(--text-secondary);
+            line-height: 1.7;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .code-input {
+            width: 100%;
+            padding: 18px 20px;
+            margin: 15px 0;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 24px;
+            font-family: 'Courier New', monospace;
+            text-align: center;
+            letter-spacing: 8px;
+            transition: all 0.3s;
+        }
+        
+        .code-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+        }
+        
+        .code-input::placeholder {
+            color: var(--text-secondary);
+            letter-spacing: 0;
+        }
+        
+        .submit-btn {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            border: none;
+            padding: 16px 40px;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+        
+        .submit-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .error-message {
+            color: var(--danger);
+            background: rgba(237, 66, 69, 0.1);
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 14px;
+            display: none;
+            animation: shake 0.5s;
+        }
+        
+        .success-message {
+            color: var(--success);
+            background: rgba(16, 185, 129, 0.1);
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 14px;
+            display: none;
+        }
+        
+        .instructions {
+            color: var(--text-secondary);
+            font-size: 13px;
+            margin-top: 25px;
+            line-height: 1.6;
+        }
+        
+        .instructions p {
+            margin: 8px 0;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="login-container">
+            <div class="profile-image" style="background: url('/images/profile.jpg') center/cover no-repeat;"></div>
+            
+            <div class="login-header">
+                <h1>Доступ к резюме</h1>
+                <p>Введите код доступа для просмотра моего профессионального резюме</p>
+            </div>
+            
+            <input 
+                type="password" 
+                id="code" 
+                class="code-input" 
+                placeholder="••••••" 
+                maxlength="6"
+                autocomplete="off"
+                autofocus
+            >
+            
+            <button class="submit-btn" onclick="checkCode()">Войти</button>
+            
+            <div id="error" class="error-message"></div>
+            <div id="success" class="success-message"></div>
+            
+            <div class="instructions">
+                <p>• Код состоит из 6 цифр</p>
+                <p>• Пример: 123456</p>
+                <p>• После входа вы получите доступ к полному резюме</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const codeInput = document.getElementById('code');
+        const errorDiv = document.getElementById('error');
+        const successDiv = document.getElementById('success');
+        const submitBtn = document.querySelector('.submit-btn');
+        
+        let attempts = 0;
+        const maxAttempts = 5;
+        
+        async function checkCode() {
+            const code = codeInput.value.trim();
+            
+            if (code.length !== 6) {
+                showError('❌ Код должен состоять из 6 цифр');
+                codeInput.focus();
+                return;
+            }
+            
+            if (!/^\d+$/.test(code)) {
+                showError('❌ Код должен содержать только цифры');
+                codeInput.focus();
+                return;
+            }
+            
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Проверка...';
+            
+            try {
+                const response = await fetch('/auth.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify({ code: code })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showSuccess('✅ Успешно! Переход на резюме...');
+                    setTimeout(() => {
+                        window.location.href = '/resume.html';
+                    }, 500);
+                } else {
+                    attempts++;
+                    if (attempts >= maxAttempts) {
+                        showError('⚠️ Слишком много попыток. Подождите 5 минут.');
+                        codeInput.disabled = true;
+                        setTimeout(() => {
+                            codeInput.disabled = false;
+                            attempts = 0;
+                        }, 300000);
+                    } else {
+                        showError(`❌ Неверный код (${attempts}/${maxAttempts})`);
+                    }
+                    codeInput.value = '';
+                    codeInput.focus();
+                }
+            } catch (error) {
+                showError('❌ Ошибка соединения. Попробуйте позже.');
+                console.error('Error:', error);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Войти';
+            }
+        }
+        
+        function showError(message) {
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            successDiv.style.display = 'none';
+        }
+        
+        function showSuccess(message) {
+            successDiv.textContent = message;
+            successDiv.style.display = 'block';
+            errorDiv.style.display = 'none';
+        }
+        
+        codeInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkCode();
+            }
+        });
+        
+        window.addEventListener('load', () => {
+            codeInput.focus();
+        });
+    </script>
+</body>
+</html>
